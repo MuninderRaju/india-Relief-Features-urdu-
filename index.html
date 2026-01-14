@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India: Relief Features Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        .quiz-container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #1a73e8; border-bottom: 3px solid #1a73e8; padding-bottom: 10px; }
+        .language-switcher { text-align: center; margin-bottom: 25px; }
+        .lang-btn { padding: 10px 20px; cursor: pointer; border: 2px solid #1a73e8; background: white; color: #1a73e8; border-radius: 25px; font-weight: bold; margin: 5px; }
+        .lang-btn.active { background: #1a73e8; color: white; }
+        
+        /* RTL & LTR Handling */
+        .rtl { direction: rtl; text-align: right; }
+        .ltr { direction: ltr; text-align: left; }
+
+        .question-block { margin-bottom: 30px; padding: 20px; border-radius: 10px; background: #f9f9f9; border-left: 6px solid #1a73e8; }
+        .rtl .question-block { border-left: none; border-right: 6px solid #1a73e8; }
+
+        .options-list { list-style: none; padding: 0; }
+        .options-list li { margin: 12px 0; font-size: 18px; }
+        .submit-container { text-align: center; margin-top: 30px; }
+        .submit-btn { padding: 15px 40px; background: #28a745; color: white; border: none; border-radius: 30px; font-size: 20px; cursor: pointer; font-weight: bold; }
+        .result-msg { margin-top: 25px; font-size: 22px; text-align: center; font-weight: bold; color: #1a73e8; }
+        .review { margin-top: 10px; padding: 10px; border-radius: 5px; font-weight: 500; }
+        .correct { color: #155724; background: #d4edda; border: 1px solid #c3e6cb; }
+        .incorrect { color: #721c24; background: #f8d7da; border: 1px solid #f5c6cb; }
+        .passage { background: #eef6ff; padding: 15px; border-radius: 8px; margin-bottom: 15px; font-style: italic; border: 1px dashed #1a73e8; }
+
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            border-top: 2px solid #1a73e8;
+            font-size: 16px;
+            color: #444;
+            line-height: 1.6;
+            background-color: #f8f9fa;
+            border-radius: 0 0 15px 15px;
+            direction: ltr; /* Footer always LTR for contact details */
+        }
+        .footer-credit { font-weight: bold; color: #1a73e8; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="main-container">
+    <h1 id="main-title">India: Relief Features</h1>
+
+    <div class="language-switcher">
+        <button class="lang-btn" id="btn-en" onclick="switchLanguage('en')">English</button>
+        <button class="lang-btn" id="btn-te" onclick="switchLanguage('te')">తెలుగు</button>
+        <button class="lang-btn active" id="btn-ur" onclick="switchLanguage('ur')">اردو (Urdu)</button>
+    </div>
+
+    <form id="quizForm">
+        <div id="quiz-content"></div>
+        <div class="submit-container">
+            <button type="button" class="submit-btn" id="submit-text" onclick="checkAnswers()">جمع کریں / Submit</button>
+        </div>
+    </form>
+
+    <div id="final-result" class="result-msg"></div>
+
+    <footer>
+        <div class="footer-credit">Prepared by: A. Muninder Raju</div>
+        GHM Chincholi B <br>
+        Dist: Nirmal, Telangana <br>
+        Email: <a href="mailto:muninderadluri@gmail.com">muninderadluri@gmail.com</a>
+    </footer>
+</div>
+
+<script>
+    const quizData = [
+        { q_en: "In Asia, India is located towards", q_te: "ఆసియాలో భారతదేశం ఎటువైపు ఉంది?", q_ur: "ایشیا میں، ہندوستان کس طرف واقع ہے؟", options_en: ["North", "South", "West", "East"], options_te: ["ఉత్తరం", "దక్షిణం", "పడమర", "తూర్పు"], options_ur: ["شمال", "جنوب", "مغرب", "مشرق"], ans: 1 },
+        { q_en: "The Famous valley and hill stations are present in which Himalayan range?", q_te: "ప్రసిద్ధ లోయలు మరియు వేసవి విడుదులు ఏ హిమాలయ శ్రేణిలో ఉన్నాయి?", q_ur: "مشہور وادی اور ہل اسٹیشن ہمالیہ کے کس سلسلے میں موجود ہیں؟", options_en: ["Lesser Himalayas", "Greater Himalayas", "Outer Himalayas", "Purnachal"], options_te: ["నిమ్న హిమాలయాలు (హిమాచల్)", "ఉన్నత హిమాలయాలు (హిమాద్రి)", "బాహ్య హిమాలయాలు (శివాలిక్)", "పూర్వాంచల్"], options_ur: ["لیسر ہمالیہ", "گریٹر ہمالیہ", "بیرونی ہمالیہ", "پورناچل"], ans: 0 },
+        { q_en: "This is a Perennial river", q_te: "ఇది ఒక జీవనది", q_ur: "یہ ایک سدا بہار دریا ہے", options_en: ["Godavari", "Krishna", "Cauveri", "Ganga"], options_te: ["గోదావరి", "కృష్ణ", "కావేరి", "గంగా"], options_ur: ["گوداوری", "کرشنا", "کاویری", "گنگا"], ans: 3 },
+        { q_en: "Outer Himalayas in Assom are known as", q_te: "అస్సాంలో బాహ్య హిమాలయాలను ఏమని పిలుస్తారు?", q_ur: "آسام میں بیرونی ہمالیہ کو کیا کہا جاتا ہے؟", options_en: ["Khasi hills", "Cachar hills", "Mishmi", "Patkai hills"], options_te: ["ఖాశీ కొండలు", "కాచార్ కొండలు", "మిష్మి కొండలు", "పాట్కాయ్ కొండలు"], options_ur: ["کھاسی پہاڑیاں", "کاچار پہاڑیاں", "مشمی", "پاٹکائی پہاڑیاں"], ans: 1 },
+        { q_en: "Marshy and Swampy region in Himalayas is called", q_te: "హిమాలయాలలోని చిత్తడి ప్రాంతాన్ని ఏమంటారు?", q_ur: "ہمالیہ میں دلدلی علاقے کو کیا کہا جاتا ہے؟", options_en: ["Bhabar", "Khadar", "Terai", "Khader"], options_te: ["భాబర్", "ఖాదర్", "టెరాయ్", "ఖాదర్"], options_ur: ["بھابر", "کھادر", "ترائی", "بھانگر"], ans: 2 },
+        { q_en: "This plateau is rich in mineral resources", q_te: "ఖనిజ వనరులు సమృద్ధిగా ఉన్న పీఠభూమి ఏది?", q_ur: "یہ سطح مرتفع معدنی وسائل سے مالا مال ہے", options_en: ["Deccan", "Malwa", "Chotanagpur", "Bundel Khand"], options_te: ["దక్కన్ పీఠభూమి", "మాల్వా పీఠభూమి", "ఛోటా నాగపూర్ పీఠభూమి", "బుందేల్ ఖండ్"], options_ur: ["دکن", "مالوا", "چھوٹا ناگپور", "بندیل کھنڈ"], ans: 2 },
+        { q_en: "Highest peak in South India is", q_te: "దక్షిణ భారతదేశంలో ఎత్తైన శిఖరం ఏది?", q_ur: "جنوبی ہندوستان کی بلند ترین چوٹی ہے", options_en: ["Everest", "Anaimudi", "Aroma hills", "Dodabetta"], options_te: ["ఎవరెస్ట్", "అనైముడి", "అరోమా కొండలు", "దొడబెట్ట"], options_ur: ["ایورسٹ", "اناموڈی", "اروما پہاڑیاں", "ڈوڈا بیٹا"], ans: 1 },
+        { q_en: "'Canara' coast is in this state", q_te: "'కెనరా' తీరం ఏ రాష్ట్రంలో ఉంది?", q_ur: "'کنارا' ساحل اس ریاست میں ہے", options_en: ["Andhra Pradesh", "Karnataka", "Kerala", "Maharashtra"], options_te: ["ఆంధ్రప్రదేశ్", "కర్ణాటక", "కేరళ", "మహారాష్ట్ర"], options_ur: ["آندھرا پردیش", "کرناٹک", "کیرالہ", "مہاراشٹر"], ans: 1 },
+        { q_en: "Southernmost tip of Indian main land is", q_te: "భారత ప్రధాన భూభాగం యొక్క దక్షిణ కొన ఏది?", q_ur: "ہندوستانی سرزمین کا جنوبی ترین سرا ہے", options_en: ["Kanya Kumari", "Indira Point", "Kerala", "Tamilnadu"], options_te: ["కన్యాకుమారి", "ఇందిరా పాయింట్", "కేరళ", "తమిళనాడు"], options_ur: ["کنیا کماری", "اندرا پوائنٹ", "کیرالہ", "تامل ناڈو"], ans: 0 },
+        { q_en: "India is located in this zone", q_te: "భారతదేశం ఏ మండలం/జోన్‌లో ఉంది?", q_ur: "ہندوستان اس زون میں واقع ہے", options_en: ["Polar Zone", "Tropical Zone", "Temparate Zone", "Sub Polar Zone"], options_te: ["ధ్రువ మండలం", "ఉష్ణ మండలం", "సమశీతోష్ణ మండలం", "ఉప ధ్రువ మండలం"], options_ur: ["قطبی زون", "ٹراپیکل زون", "ٹمپریٹ زون", "سب پولر زون"], ans: 1 },
+        { q_en: "The dunes are the valleys lying between", q_te: "డూన్ (Dunes) అనే లోయలు వేటి మధ్య ఉన్నాయి?", q_ur: "ڈونز (dunes) وہ وادیاں ہیں جو ان کے درمیان واقع ہیں", options_en: ["Himadri and Himachal ranges", "Greater Himalayas and Lesser Himalayas", "The Pir Panjal and Mahabharat ranges", "The Lesser Himalayas and Shivalik ranges"], options_te: ["హిమాద్రి మరియు హిమాచల్ శ్రేణులు", "ఉన్నత మరియు నిమ్న హిమాలయాలు", "పీర్ పంజాల్ మరియు మహాభారత్ శ్రేణులు", "నిమ్న హిమాలయాలు మరియు శివాలిక్ శ్రేణులు"], options_ur: ["حمادری اور ہماچل کے سلسلے", "گریٹر ہمالیہ اور لیسر ہمالیہ", "پیر پنجال اور مہابھارت کے سلسلے", "لیسر ہمالیہ اور شوالک کے سلسلے"], ans: 3 },
+        { q_en: "Which of the following is coral origin", q_te: "క్రింది వాటిలో పగడపు దీవులు ఏవి?", q_ur: "درج ذیل میں سے کون سا مرجان (coral) سے بنا ہے؟", options_en: ["Andaman & Nicobar", "Lakshadweep", "Arkan Yana", "Narkondam"], options_te: ["అండమాన్ & నికోబార్", "లక్షద్వీప్", "అరకన్ యోమా", "నార్కొండం"], options_ur: ["انڈمان اور نکوبار", "لکشادیپ", "ارکان یانا", "نارکنڈم"], ans: 1 },
+        { q_en: "The result of the interaction of Himalayas rivers is the formation of", q_te: "హిమాలయ నదుల వల్ల ఏర్పడిన మైదానం ఏది?", q_ur: "ہمالیہ کی ندیوں کے تعامل کا نتیجہ کس کی تشکیل ہے؟", options_en: ["Northern Plain", "Deccan Plateau", "East Coastal Plain", "West Coastal Plain"], options_te: ["ఉత్తర మైదానం", "దక్కన్ పీఠభూమి", "తూర్పు తీర మైదానం", "పశ్చిమ తీర మైదానం"], options_ur: ["شمالی میدان", "دکن کی سطح مرتفع", "مشرقی ساحلی میدان", "مغربی ساحلی میدان"], ans: 0 },
+        { q_en: "This is located on the Leeward side of Aravalis", q_te: "ఆరావళి పర్వతాలకు వర్షచ్ఛాయా ప్రాంతం (Leeward side) లో ఉన్నది ఏది?", q_ur: "یہ اراولی کے لیوارڈ (leeward) جانب واقع ہے", options_en: ["Malwa Plateau", "Chota Nagpur Plateau", "Thar desert", "Vindhya range"], options_te: ["మాల్వా పీఠభూమి", "ఛోటా నాగపూర్ పీఠభూమి", "థార్ ఎడారి", "వింధ్య పర్వతాలు"], options_ur: ["مالوا سطح مرتفع", "چھوٹا ناگپور سطح مرتفع", "تھر ریگستان", "وندھیا رینج"], ans: 2 },
+        { isPassage: true, text_en: "Read: The Indian landmass displays great relief variations. The peninsular plateau is one of most ancient land blocks on the earth's surface.", text_te: "పాఠ్యం: భారత భూభాగం గొప్ప ఉపరితల వైవిధ్యాలను ప్రదర్శిస్తుంది. ద్వీపకల్ప పీఠభూమి భూమిపై అత్యంత ప్రాచీనమైన భూభాగాలలో ఒకటి.", text_ur: "پڑھیں: ہندوستانی زمینی حصہ عظیم ریلیف تغیرات کو ظاہر کرتا ہے۔ جزیرہ نما سطح مرتفع زمین کی سطح پر سب سے قدیم زمینی بلاکس میں سے ایک ہے۔" },
+        { q_en: "Name the plateau that is mentioned in the above paragraph", q_te: "పై పేరాలో పేర్కొన్న పీఠభూమి పేరు ఏమిటి?", q_ur: "اوپر والے پیراگراف میں جس سطح مرتفع کا ذکر کیا گیا ہے اس کا نام بتائیں", options_en: ["The Deccan plateau", "The Tibetan plateau", "The Pamir plateau", "All the above"], options_te: ["దక్కన్ పీఠభూమి", "టిబెట్ పీఠభూమి", "పామీర్ పీఠభూమి", "పైవన్నీ"], options_ur: ["دکن کی سطح مرتفع", "تبتی سطح مرتفع", "پامیر کی سطح مرتفع", "اوپر کے تمام"], ans: 0 },
+        { q_en: "The reason behind the name 'peninsula' is", q_te: "'ద్వీపకల్పం' అనే పేరు వెనుక ఉన్న కారణం ఏమిటి?", q_ur: "لفظ 'جزیرہ نما' (peninsula) کے پیچھے کیا وجہ ہے؟", options_en: ["It is an ancient land block", "It has water on 3 sides and land one side", "It is a plateau", "None of the above"], options_te: ["ఇది పురాతన భూభాగం", "దీనికి మూడు వైపులా నీరు, ఒకవైపు భూమి ఉంటుంది", "ఇది ఒక పీఠభూమి", "పైవేవీ కావు"], options_ur: ["یہ ایک قدیم زمینی بلاک ہے", "اس کے 3 اطراف پانی اور ایک طرف زمین ہے", "یہ ایک سطح مرتفع ہے", "اوپر میں سے کوئی نہیں"], ans: 1 }
+    ];
+
+    let currentLang = 'ur';
+
+    function switchLanguage(lang) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`btn-${lang}`).classList.add('active');
+        
+        const container = document.getElementById('main-container');
+        if (lang === 'ur') {
+            container.className = 'quiz-container rtl';
+            document.getElementById('submit-text').innerText = "جمع کریں";
+        } else {
+            container.className = 'quiz-container ltr';
+            document.getElementById('submit-text').innerText = "Submit / సమర్పించు";
+        }
+        
+        renderQuiz();
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-content');
+        container.innerHTML = '';
+        let qCount = 1;
+
+        quizData.forEach((item, index) => {
+            if (item.isPassage) {
+                const passageDiv = document.createElement('div');
+                passageDiv.className = 'passage';
+                passageDiv.innerText = item[`text_${currentLang}`];
+                container.appendChild(passageDiv);
+            } else {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question-block';
+                qDiv.innerHTML = `<p><strong>${qCount}. ${item[`q_${currentLang}`]}</strong></p>`;
+                
+                const ul = document.createElement('ul');
+                ul.className = 'options-list';
+                
+                item[`options_${currentLang}`].forEach((opt, optIndex) => {
+                    ul.innerHTML += `<li><label><input type="radio" name="q${index}" value="${optIndex}"> ${opt}</label></li>`;
+                });
+                
+                qDiv.appendChild(ul);
+                qDiv.innerHTML += `<div id="review-${index}" class="review"></div>`;
+                container.appendChild(qDiv);
+                qCount++;
+            }
+        });
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        let total = 0;
+
+        quizData.forEach((item, index) => {
+            if (item.isPassage) return;
+            total++;
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const reviewDiv = document.getElementById(`review-${index}`);
+            
+            if (selected) {
+                if (parseInt(selected.value) === item.ans) {
+                    score++;
+                    reviewDiv.innerHTML = currentLang === 'ur' ? "✅ درست!" : "✅ Correct!";
+                    reviewDiv.className = "review correct";
+                } else {
+                    const correctText = item[`options_${currentLang}`][item.ans];
+                    reviewDiv.innerHTML = currentLang === 'ur' ? `❌ غلط! درست جواب: ${correctText}` : `❌ Wrong! Correct: ${correctText}`;
+                    reviewDiv.className = "review incorrect";
+                }
+            } else {
+                reviewDiv.innerHTML = currentLang === 'ur' ? "⚠️ جواب نہیں دیا گیا" : "⚠️ Not answered";
+                reviewDiv.className = "review incorrect";
+            }
+        });
+
+        document.getElementById('final-result').innerHTML = `Score: ${score} / ${total}`;
+    }
+
+    switchLanguage('ur');
+</script>
+
+</body>
+</html>
